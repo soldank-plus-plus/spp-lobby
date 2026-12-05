@@ -14,7 +14,9 @@ FAVICON_PATH = Path(__file__).parent / "static" / "favicon.ico"
 
 
 def create_app() -> FastAPI:
-    app = FastAPI()
+    # FastAPI's built-in OpenTelemetry instrumentation is on by default but unused here, and with
+    # opentelemetry-api 1.46 it fails every request with a 500 (get_logger signature changed)
+    app = FastAPI(telemetry={"tracing": False, "metrics": False, "logs": False})
     app.state.store = ServerStorage()
     app.state.rate_limiter = RateLimiter()
 
