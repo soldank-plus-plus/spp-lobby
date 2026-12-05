@@ -17,3 +17,5 @@ tests/
 scripts/
 ARCHITECTURE.md
 README.md
+.env
+docker-compose.yml
