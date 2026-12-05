@@ -8,6 +8,23 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgres:16
+        env:
+          POSTGRES_USER: dev
+          POSTGRES_PASSWORD: spp
+          POSTGRES_DB: spp
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U dev -d spp"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 15
+    env:
+      DATABASE_URL: postgresql+psycopg://dev:spp@127.0.0.1:5432/spp
+      SPP_TEST_DATABASE_URL: postgresql+psycopg://dev:spp@127.0.0.1:5432/spp
     steps:
       - uses: actions/checkout@v4
 
@@ -16,6 +33,10 @@ jobs:
           python-version: "3.12"
 
       - run: pip install -e ".[dev]"
+
+      - run: alembic upgrade head
+
+      - run: python scripts/seed.py
 
       - run: pytest --cov --cov-branch --cov-report=xml
 
