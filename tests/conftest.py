@@ -4,8 +4,10 @@ import uuid
 import pytest
 from sqlalchemy import NullPool, create_engine, make_url, text
 
+from shared.env import load_local_env
+
 # The engine connects lazily, so tests that never touch the database only need some url to build it
-os.environ.setdefault("DATABASE_URL", "postgresql+psycopg://dev:spp@127.0.0.1:5432/spp")
+load_local_env()
 
 TEST_DATABASE_URL = os.environ.get("SPP_TEST_DATABASE_URL", "")
 

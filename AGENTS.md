@@ -18,7 +18,7 @@ pip install -e ".[dev]"
 
 Start the database with `docker compose up -d db`, then `alembic upgrade head` and optionally `python scripts/seed.py` (sample data, wipes everything but `countries`, localhost only).
 
-Run it with `PORT=8000 python -m app`. Config is env vars only: `DATABASE_URL` (required, e.g. `postgresql+psycopg://dev:spp@127.0.0.1:5432/spp`, connected lazily), `PORT` (listen port), `SERVER_EXPIRY_TIME_IN_SECONDS` (registration TTL, default 300), `RATE_LIMIT_BASE_DELAY_SECONDS` (registration throttling's first escalation tier, default 10, 0 disables it) and `RATE_LIMIT_RESET_SECONDS` (how long a quiet ip before its throttling state resets, default 300).
+Run it with `PORT=8000 python -m app`. Config is env vars only, filled in from `.env` and then `.env.example` when unset (`shared/env.py`): `DATABASE_URL` (required, e.g. `postgresql+psycopg://dev:123@127.0.0.1:5432/spp`, connected lazily), `POSTGRES_USER`, `POSTGRES_PASSWORD` and `POSTGRES_DB` (what `docker compose` creates the database with, `DATABASE_URL` in `.env.example` is built from them), `PORT` (listen port), `SERVER_EXPIRY_TIME_IN_SECONDS` (registration TTL, default 300), `RATE_LIMIT_BASE_DELAY_SECONDS` (registration throttling's first escalation tier, default 10, 0 disables it) and `RATE_LIMIT_RESET_SECONDS` (how long a quiet ip before its throttling state resets, default 300).
 
 A `Dockerfile` is also available for building and running the app as a container, for hosting; it's not used for development or the test/lint tooling below, which all run against the venv. It ships `migrations/` and `alembic.ini` and runs `alembic upgrade head` on start, before the app, so a deploy migrates the database by itself.
 
@@ -38,7 +38,7 @@ mutmut run && mutmut results
 
 Three kinds of tests:
 - **`tests/test_models.py`, `tests/test_server_storage.py`**: unit tests against `features/servers/models/` and `features/servers/services/server_storage.py` directly.
-- **`tests/test_migrations.py`, `tests/test_database.py`**: run against real PostgreSQL, each test in its own throwaway database created on the server `SPP_TEST_DATABASE_URL` points to. Skipped when it isn't set. CI sets it.
+- **`tests/test_migrations.py`, `tests/test_database.py`**: run against real PostgreSQL, each test in its own throwaway database created on the server `SPP_TEST_DATABASE_URL` points to. Skipped when it isn't set. CI sets it, locally it can go in `.env`.
 - **`tests/contract/`**: black-box HTTP tests. Each test spins up its own `uvicorn` instance on a free port (see `tests/contract/conftest.py`) and talks to it only over real HTTP, never importing internal types. Point them at an already-running server instead with `SPP_LOBBY_BASE_URL=http://host:port pytest tests/contract/`.
 
 Contract tests are the source of truth for API behavior. If they conflict with a unit test's assumptions, the contract tests win.

@@ -1,8 +1,8 @@
 """
 Fills a local database with sample data: players, their profile links and looks, friends and clans
 Every player's password is 123. Wipes everything but countries first, so it can be run again anytime
-How to use (after `alembic upgrade head`):
-    DATABASE_URL=postgresql+psycopg://dev:spp@127.0.0.1:5432/spp python scripts/seed.py
+How to use (after `alembic upgrade head`, DATABASE_URL comes from .env or .env.example):
+    python scripts/seed.py
 """
 
 import os
@@ -11,6 +11,8 @@ from datetime import UTC, datetime, timedelta
 
 from argon2 import PasswordHasher
 from sqlalchemy import Connection, NullPool, create_engine, make_url, text
+
+from shared.env import load_local_env
 
 LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1"}
 
@@ -160,6 +162,7 @@ def seed_clans(conn: Connection, users: dict[str, int], now: datetime) -> None:
 
 
 def main() -> None:
+    load_local_env()
     url = os.environ.get("DATABASE_URL")
     if not url:
         sys.exit("DATABASE_URL is not set")
