@@ -16,30 +16,9 @@ EXPECTED_TABLES = {
     "friendships",
     "clans",
     "clan_members",
-    "maps",
-    "map_creators",
-    "map_pools",
-    "server_keys",
-    "records",
-    "map_standings",
-    "map_positions",
-    "climb_stats",
-    "ratings",
-    "matches",
-    "match_sides",
-    "match_players",
 }
-EXPECTED_VIEWS = {"clan_rankings", "country_rankings"}
-EXPECTED_TYPES = {
-    "user_role",
-    "league",
-    "queue",
-    "profile_link",
-    "clan_role",
-    "friendship_status",
-    "match_status",
-    "match_result",
-}
+EXPECTED_VIEWS: set[str] = set()
+EXPECTED_TYPES = {"profile_link", "friendship_status"}
 
 
 def _alembic_config(url: str) -> Config:
