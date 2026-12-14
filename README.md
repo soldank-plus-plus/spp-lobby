@@ -56,7 +56,7 @@ alembic upgrade head
 python scripts/seed.py
 ```
 
-`scripts/seed.py` wipes everything but `countries` first and refuses to run against a database outside localhost.
+`scripts/seed.py` wipes everything but the `country` table first and refuses to run against a database outside localhost.
 
 To look at the schema and data, open `psql` inside the container (`\q` quits):
 ```bash

@@ -267,7 +267,7 @@ COUNTRIES = [
     ("ZW", "Zimbabwe"),
 ]
 
-countries = sa.table("countries", sa.column("code", sa.String), sa.column("name", sa.String))
+countries = sa.table("country", sa.column("code", sa.String), sa.column("name", sa.String))
 
 
 def upgrade() -> None:
@@ -275,4 +275,4 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    op.execute("DELETE FROM countries")
+    op.execute("DELETE FROM country")

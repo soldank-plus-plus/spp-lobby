@@ -7,15 +7,15 @@ from sqlalchemy import NullPool, create_engine, text
 ALEMBIC_INI = Path(__file__).resolve().parent.parent / "alembic.ini"
 
 EXPECTED_TABLES = {
-    "countries",
-    "users",
-    "user_links",
-    "soldier_appearances",
-    "refresh_tokens",
-    "user_passkeys",
-    "friendships",
-    "clans",
-    "clan_members",
+    "country",
+    "player",
+    "player_link",
+    "soldier_appearance",
+    "refresh_token",
+    "player_passkey",
+    "friendship",
+    "clan",
+    "clan_member",
 }
 EXPECTED_VIEWS: set[str] = set()
 EXPECTED_TYPES = {"profile_link", "friendship_status"}
@@ -58,9 +58,9 @@ def test_upgrade_creates_the_whole_schema(database_url):
 def test_upgrade_fills_countries_with_iso_codes_and_kosovo(database_url):
     command.upgrade(_alembic_config(database_url), "head")
 
-    assert _scalar(database_url, "SELECT count(*) FROM countries") == 250
-    assert _scalar(database_url, "SELECT name FROM countries WHERE code = 'XK'") == "Kosovo"
-    assert _scalar(database_url, "SELECT name FROM countries WHERE code = 'PL'") == "Poland"
+    assert _scalar(database_url, "SELECT count(*) FROM country") == 250
+    assert _scalar(database_url, "SELECT name FROM country WHERE code = 'XK'") == "Kosovo"
+    assert _scalar(database_url, "SELECT name FROM country WHERE code = 'PL'") == "Poland"
 
 
 def test_downgrade_removes_everything(database_url):
@@ -80,7 +80,7 @@ def test_upgrade_works_again_after_downgrade(database_url):
     command.upgrade(config, "head")
 
     assert _schema(database_url) == (EXPECTED_TABLES, EXPECTED_VIEWS, EXPECTED_TYPES)
-    assert _scalar(database_url, "SELECT count(*) FROM countries") == 250
+    assert _scalar(database_url, "SELECT count(*) FROM country") == 250
 
 
 def test_countries_downgrade_keeps_the_schema(database_url):
@@ -90,4 +90,4 @@ def test_countries_downgrade_keeps_the_schema(database_url):
     command.downgrade(config, "0001")
 
     assert _schema(database_url) == (EXPECTED_TABLES, EXPECTED_VIEWS, EXPECTED_TYPES)
-    assert _scalar(database_url, "SELECT count(*) FROM countries") == 0
+    assert _scalar(database_url, "SELECT count(*) FROM country") == 0

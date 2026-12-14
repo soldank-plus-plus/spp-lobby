@@ -16,7 +16,7 @@ source .venv/bin/activate
 pip install -e ".[dev]"
 ```
 
-Start the database with `docker compose up -d db`, then `alembic upgrade head` and optionally `python scripts/seed.py` (sample data, wipes everything but `countries`, localhost only).
+Start the database with `docker compose up -d db`, then `alembic upgrade head` and optionally `python scripts/seed.py` (sample data, wipes everything but the `country` table, localhost only).
 
 Run it with `PORT=8000 python -m app`. Config is env vars only, filled in from `.env` and then `.env.example` when unset (`shared/env.py`): `DATABASE_URL` (required, e.g. `postgresql+psycopg://dev:123@127.0.0.1:5432/spp`, connected lazily), `POSTGRES_USER`, `POSTGRES_PASSWORD` and `POSTGRES_DB` (what `docker compose` creates the database with, `DATABASE_URL` in `.env.example` is built from them), `PORT` (listen port), `SERVER_EXPIRY_TIME_IN_SECONDS` (registration TTL, default 300), `RATE_LIMIT_BASE_DELAY_SECONDS` (registration throttling's first escalation tier, default 10, 0 disables it) and `RATE_LIMIT_RESET_SECONDS` (how long a quiet ip before its throttling state resets, default 300).
 
