@@ -20,10 +20,13 @@ WORKDIR /home/spp
 COPY app ./app
 COPY features ./features
 COPY shared ./shared
+COPY migrations ./migrations
+COPY alembic.ini ./
 
 USER spp
 
 ENV PORT=8000
 EXPOSE 8000
 
-CMD ["python", "-m", "app"]
+# Migrate first and start only if that worked, so the app never runs against an outdated schema
+CMD ["sh", "-c", "alembic upgrade head && exec python -m app"]

@@ -1,4 +1,5 @@
 import math
+import os
 from pathlib import Path
 
 from fastapi import FastAPI, Request
@@ -8,15 +9,19 @@ from fastapi.responses import FileResponse, JSONResponse
 from features.servers.exceptions import RateLimitExceededError, ServerLimitExceededError, ServerNotFoundError
 from features.servers.routes import router
 from features.servers.services import RateLimiter, ServerStorage
+from shared.database import create_session_factory
 from shared.errors import error_response
 
 FAVICON_PATH = Path(__file__).parent / "static" / "favicon.ico"
 
 
 def create_app() -> FastAPI:
-    app = FastAPI()
+    # FastAPI's built-in OpenTelemetry instrumentation is on by default but unused here, and with
+    # opentelemetry-api 1.46 it fails every request with a 500 (get_logger signature changed)
+    app = FastAPI(telemetry={"tracing": False, "metrics": False, "logs": False})
     app.state.store = ServerStorage()
     app.state.rate_limiter = RateLimiter()
+    app.state.session_factory = create_session_factory(os.environ["DATABASE_URL"])
 
     # app doesn't exist until this factory runs, so handlers here use explicit
     # registration instead of @decorator syntax (see ARCHITECTURE.md)

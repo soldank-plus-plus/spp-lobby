@@ -3,6 +3,7 @@ GUIDELINES.md
 __pycache__/
 *.pyc
 .pytest_cache/
+.ruff_cache/
 .coverage
 coverage.xml
 htmlcov/
@@ -11,3 +12,6 @@ mutmut-stats.json
 .mutmut-cache
 .venv/
 *.egg-info/
+.env
+DATABASE.md
+LOBBY.md
