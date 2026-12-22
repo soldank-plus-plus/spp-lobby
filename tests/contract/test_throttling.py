@@ -1,5 +1,7 @@
 import time
 
+import pytest
+
 from tests.contract.helpers import assert_error_response, register_and_require_created, valid_register_payload
 
 
@@ -59,3 +61,17 @@ def test_idle_ip_gets_a_clean_slate(client, monkeypatch):
     register_and_require_created(client, valid_register_payload(26404))
     register_and_require_created(client, valid_register_payload(26405))
     register_and_require_created(client, valid_register_payload(26406))
+
+
+@pytest.mark.parametrize(
+    "body",
+    [b"{", b"{}", b"\xff", b"[" * 200_000, b'{"port": ' + b"1" * 5_000 + b"}"],
+    ids=["malformed", "missing fields", "invalid utf-8", "too deeply nested", "too long number"],
+)
+def test_invalid_registrations_are_throttled(client, monkeypatch, body):
+    monkeypatch.setenv("RATE_LIMIT_BASE_DELAY_SECONDS", "5")
+    for _ in range(3):
+        assert_error_response(client.post("/servers", content=body), 400, "Invalid input")
+
+    resp = client.post("/servers", content=body)
+    assert_error_response(resp, 429, "too many registration attempts, slow down")

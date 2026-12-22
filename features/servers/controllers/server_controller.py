@@ -2,7 +2,6 @@ import json
 
 from fastapi import Request
 from fastapi.responses import JSONResponse
-from pydantic import ValidationError
 
 from features.servers.exceptions import RateLimitExceededError, ServerNotFoundError
 from features.servers.models import RegisterServerInput, Server
@@ -31,7 +30,8 @@ async def register_server(request: Request, store: ServerStorage, limiter: RateL
     try:
         data = json.loads(await request.body())
         input = RegisterServerInput.model_validate(data)
-    except (json.JSONDecodeError, ValidationError):
+    # ValueError covers malformed JSON, bad encoding and Pydantic's ValidationError
+    except (ValueError, RecursionError):
         return error_response(400, "Invalid input")
 
     store.register(ip, input)
