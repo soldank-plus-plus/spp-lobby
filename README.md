@@ -21,6 +21,7 @@ Each one is read from the environment, then `.env`, then `.env.example`.
 - `SERVER_EXPIRY_TIME_IN_SECONDS`: how long a server is kept without re-registering (default 300 = 5 minutes).
 - `RATE_LIMIT_BASE_DELAY_SECONDS`: length of the first escalation tier for repeated registrations from the same ip (default 10). Set to 0 to disable registration throttling.
 - `RATE_LIMIT_RESET_SECONDS`: how long an ip must stay quiet before its registration throttling resets (default 300 = 5 minutes).
+- `TRUSTED_PROXY_IPS`: comma-separated addresses or networks of the reverse proxies in front of the lobby (default empty). Only they may pass the client's ip in `X-Forwarded-For`, see [Reverse proxy](#reverse-proxy).
 
 ## Dependencies
 The project uses the following packages:
@@ -82,6 +83,19 @@ Alternatively, you can build the image using the Dockerfile and run it as a cont
 docker build -t spp-lobby .
 docker run -d -p 8000:8000 -e DATABASE_URL=... -e SERVER_EXPIRY_TIME_IN_SECONDS=300 spp-lobby
 ```
+
+### Reverse proxy
+A server is listed under the ip it connects from. Behind a proxy such as nginx that would be the proxy's ip, so two settings are needed.
+
+1. nginx has to add the client's address:
+```nginx
+proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+```
+2. The lobby has to trust the address nginx connects from. Set it in `TRUSTED_PROXY_IPS`, in `.env` when using `docker compose`:
+   - `127.0.0.1` if the lobby runs directly on the same host as nginx.
+   - `172.16.0.0/12` if nginx runs on the host and the lobby in Docker, since the connection then comes from the Docker network's gateway. To check the exact address, run `docker inspect -f '{{range .NetworkSettings.Networks}}{{.Gateway}}{{end}}' <container>`.
+
+Do step 1 first. If the lobby trusts a proxy that doesn't add the address, a client can register a server under any ip.
 
 ## Development
 

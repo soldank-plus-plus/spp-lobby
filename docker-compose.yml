@@ -27,6 +27,7 @@ services:
         condition: service_healthy
     environment:
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-dev}:${POSTGRES_PASSWORD:-123}@db:5432/${POSTGRES_DB:-spp}
+      TRUSTED_PROXY_IPS: ${TRUSTED_PROXY_IPS:-}
     ports:
       - "127.0.0.1:8000:8000"
 
