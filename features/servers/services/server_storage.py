@@ -5,7 +5,7 @@ from dataclasses import dataclass
 
 from features.servers.exceptions.server_exceptions import ServerLimitExceededError
 from features.servers.models.register_input import RegisterServerInput
-from features.servers.models.server import Server
+from features.servers.models.server_model import Server
 
 DEFAULT_SERVER_EXPIRY_SECONDS = 5 * 60
 MAX_SERVERS_PER_IP = 10

@@ -8,8 +8,8 @@
 ## Endpoints
 | HTTP Method | Endpoint                      | Returned type                      | Description                                                                                  |
 | ----------- | ----------------------------- | ----------------------------------- | ---------------------------------------------------------------------------------------------- |
-| GET         |  `/servers`                   | List<[Server](features/servers/models/server.py#L6)>  | Returns a list of all registered servers.                                                      |
-| GET         |  `/servers/:ip/:port`         | [Server](features/servers/models/server.py#L6)        | Returns information about a server specified by the given `ip` and `port`.                     |
+| GET         |  `/servers`                   | List<[Server](features/servers/models/server_model.py#L6)>  | Returns a list of all registered servers.                                                      |
+| GET         |  `/servers/:ip/:port`         | [Server](features/servers/models/server_model.py#L6)        | Returns information about a server specified by the given `ip` and `port`.                     |
 | GET         |  `/servers/:ip/:port/players` | List<string>                       | Returns a list of players of a server specified by the given `ip` and `port`.                  |
 | POST        |  `/servers`                   | Empty                               | Registers a new server. Requires [RegisterServerInput](features/servers/models/register_input.py#L13) as request's body.   |
 
