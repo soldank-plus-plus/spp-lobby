@@ -63,6 +63,29 @@ def test_idle_ip_gets_a_clean_slate(client, monkeypatch):
     register_and_require_created(client, valid_register_payload(26406))
 
 
+def test_regularly_refreshed_servers_never_drop_off_the_list(client, monkeypatch):
+    # Default settings and a refresh every 3 minutes, scaled so that 100 seconds pass in one
+    monkeypatch.setenv("RATE_LIMIT_BASE_DELAY_SECONDS", "0.1")
+    monkeypatch.setenv("RATE_LIMIT_RESET_SECONDS", "3")
+    monkeypatch.setenv("SERVER_EXPIRY_TIME_IN_SECONDS", "3")
+    ports = {26500, 26501, 26502}
+
+    for _ in range(4):
+        for port in sorted(ports):
+            register_and_require_created(client, valid_register_payload(port))
+        time.sleep(1.8)
+        assert {server["port"] for server in client.get("/servers").json()} == ports
+
+
+def test_refreshing_a_server_too_often_is_throttled(client, monkeypatch):
+    monkeypatch.setenv("RATE_LIMIT_BASE_DELAY_SECONDS", "5")
+    for _ in range(3):
+        register_and_require_created(client, valid_register_payload(26600))
+
+    resp = client.post("/servers", json=valid_register_payload(26600))
+    assert_error_response(resp, 429, "too many registration attempts, slow down")
+
+
 @pytest.mark.parametrize(
     "body",
     [b"{", b"{}", b"\xff", b"[" * 200_000, b'{"port": ' + b"1" * 5_000 + b"}"],

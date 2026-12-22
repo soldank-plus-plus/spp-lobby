@@ -65,6 +65,12 @@ class ServerStorage:
             entry = self._servers.get((ip, port))
             return entry.server if entry else None
 
+    def seconds_since_registration(self, ip: str, port: int) -> int | None:
+        with self._lock:
+            self._remove_expired_locked()
+            entry = self._servers.get((ip, port))
+            return int(time.time()) - entry.updated_at if entry else None
+
     def list(self) -> list[Server]:
         with self._lock:
             self._remove_expired_locked()
