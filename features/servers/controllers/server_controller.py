@@ -1,4 +1,5 @@
 import json
+import re
 
 from fastapi import Request
 from fastapi.responses import JSONResponse
@@ -10,12 +11,10 @@ from shared.errors import error_response
 
 
 def _parse_port(port: str) -> int | None:
-    if not port.isdigit():
+    if not re.fullmatch(r"[0-9]{1,5}", port):
         return None
     value = int(port)
-    if value > 65535:
-        return None
-    return value
+    return value if value <= 65535 else None
 
 
 def _is_regular_refresh(ip: str, port: int, store: ServerStorage) -> bool:
