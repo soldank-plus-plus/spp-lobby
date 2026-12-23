@@ -24,7 +24,7 @@ def create_app() -> FastAPI:
     app.state.session_factory = create_session_factory(os.environ["DATABASE_URL"])
 
     # app doesn't exist until this factory runs, so handlers here use explicit
-    # registration instead of @decorator syntax (see ARCHITECTURE.md)
+    # registration instead of @decorator syntax (see docs/ARCHITECTURE.md)
     async def validation_error_handler(request: Request, exc: RequestValidationError) -> JSONResponse:
         return error_response(400, "Invalid input")
 

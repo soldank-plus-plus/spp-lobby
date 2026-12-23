@@ -18,7 +18,7 @@ pip install -e ".[dev]"
 
 Start the database with `docker compose up -d db`, then `alembic upgrade head` and optionally `python scripts/seed.py` (sample data, wipes everything but the `country` table, localhost only).
 
-Run it with `PORT=8000 python -m app`. Config is env vars only, filled in from `.env` and then `.env.example` when unset (`shared/env.py`): `DATABASE_URL` (required, e.g. `postgresql+psycopg://dev:123@127.0.0.1:5432/spp`, connected lazily), `POSTGRES_USER`, `POSTGRES_PASSWORD` and `POSTGRES_DB` (what `docker compose` creates the database with, `DATABASE_URL` in `.env.example` is built from them), `PORT` (listen port), `SERVER_EXPIRY_TIME_IN_SECONDS` (registration TTL, default 300), `RATE_LIMIT_BASE_DELAY_SECONDS` (registration throttling's first escalation tier, default 10, 0 disables it) and `RATE_LIMIT_RESET_SECONDS` (how long a quiet ip before its throttling state resets, default 300).
+Run it with `PORT=8000 python -m app`. Config is env vars only, filled in from `.env` and then `.env.example` when unset (`shared/env.py`): `DATABASE_URL` (required, e.g. `postgresql+psycopg://dev:123@127.0.0.1:5432/spp`, connected lazily), `POSTGRES_USER`, `POSTGRES_PASSWORD` and `POSTGRES_DB` (what `docker compose` creates the database with, `DATABASE_URL` in `.env.example` is built from them), `PORT` (listen port), `SERVER_EXPIRY_TIME_IN_SECONDS` (registration TTL, default 300), `RATE_LIMIT_BASE_DELAY_SECONDS` (registration throttling's first escalation tier, default 10, 0 disables it), `RATE_LIMIT_RESET_SECONDS` (how long a quiet ip before its throttling state resets, default 300) and `TRUSTED_PROXY_IPS` (reverse proxies whose `X-Forwarded-For` is trusted, comma-separated, default none).
 
 A `Dockerfile` is also available for building and running the app as a container, for hosting; it's not used for development or the test/lint tooling below, which all run against the venv. It ships `migrations/` and `alembic.ini` and runs `alembic upgrade head` on start, before the app, so a deploy migrates the database by itself.
 
@@ -45,7 +45,7 @@ Contract tests are the source of truth for API behavior. If they conflict with a
 
 ## Architecture
 
-If you need to know project's architecture, analyze it from the file: ARCHITECTURE.md.
+If you need to know project's architecture, analyze it from the file: docs/ARCHITECTURE.md. Hosting, including the reverse proxy setup, is described in docs/DEPLOYMENT.md.
 
 ## Code style
 

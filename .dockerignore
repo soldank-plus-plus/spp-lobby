@@ -15,7 +15,7 @@ mutmut-stats.json
 .github/
 tests/
 scripts/
-ARCHITECTURE.md
+docs/
 README.md
 .env
 docker-compose.yml

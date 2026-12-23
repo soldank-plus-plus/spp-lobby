@@ -9,6 +9,7 @@ import pytest
 import uvicorn
 
 from app.main import create_app
+from shared.proxy import trusted_proxy_ips
 
 EXTERNAL_BASE_URL = os.environ.get("SPP_LOBBY_BASE_URL", "").rstrip("/")
 
@@ -22,9 +23,15 @@ def _free_port() -> int:
 class _ServerThread(threading.Thread):
     def __init__(self, port: int):
         super().__init__(daemon=True)
-        # proxy_headers=False: see app/__main__.py
+        proxy_ips = trusted_proxy_ips()
+        # Same proxy settings as in app/__main__.py
         config = uvicorn.Config(
-            create_app(), host="127.0.0.1", port=port, log_level="warning", proxy_headers=False
+            create_app(),
+            host="127.0.0.1",
+            port=port,
+            log_level="warning",
+            proxy_headers=bool(proxy_ips),
+            forwarded_allow_ips=proxy_ips,
         )
         self.server = uvicorn.Server(config)
 

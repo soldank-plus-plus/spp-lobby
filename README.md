@@ -21,6 +21,7 @@ Each one is read from the environment, then `.env`, then `.env.example`.
 - `SERVER_EXPIRY_TIME_IN_SECONDS`: how long a server is kept without re-registering (default 300 = 5 minutes).
 - `RATE_LIMIT_BASE_DELAY_SECONDS`: length of the first escalation tier for repeated registrations from the same ip (default 10). Set to 0 to disable registration throttling.
 - `RATE_LIMIT_RESET_SECONDS`: how long an ip must stay quiet before its registration throttling resets (default 300 = 5 minutes).
+- `TRUSTED_PROXY_IPS`: comma-separated addresses or networks of the reverse proxies in front of the lobby (default empty). Only they may pass the client's ip in `X-Forwarded-For`, see [Reverse proxy](docs/DEPLOYMENT.md#reverse-proxy).
 
 ## Dependencies
 The project uses the following packages:
@@ -82,6 +83,8 @@ Alternatively, you can build the image using the Dockerfile and run it as a cont
 docker build -t spp-lobby .
 docker run -d -p 8000:8000 -e DATABASE_URL=... -e SERVER_EXPIRY_TIME_IN_SECONDS=300 spp-lobby
 ```
+
+To run it on a server, with the database and behind nginx, see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ## Development
 
