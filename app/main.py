@@ -5,6 +5,7 @@ from pathlib import Path
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
+from starlette.exceptions import HTTPException
 
 from features.servers.exceptions import RateLimitExceededError, ServerLimitExceededError, ServerNotFoundError
 from features.servers.routes import router
@@ -29,6 +30,14 @@ def create_app() -> FastAPI:
         return error_response(400, "Invalid input")
 
     app.exception_handler(RequestValidationError)(validation_error_handler)
+
+    # Unknown routes and methods, which FastAPI would answer with "detail" instead of "message"
+    async def http_exception_handler(request: Request, exc: HTTPException) -> JSONResponse:
+        response = error_response(exc.status_code, exc.detail)
+        response.headers.update(exc.headers or {})
+        return response
+
+    app.exception_handler(HTTPException)(http_exception_handler)
 
     async def server_not_found_handler(request: Request, exc: ServerNotFoundError) -> JSONResponse:
         return error_response(404, "server not found")
