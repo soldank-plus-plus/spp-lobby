@@ -8,8 +8,8 @@
 ## Endpoints
 | HTTP Method | Endpoint                      | Returned type                      | Description                                                                                  |
 | ----------- | ----------------------------- | ----------------------------------- | ---------------------------------------------------------------------------------------------- |
-| GET         |  `/servers`                   | List<[Server](features/servers/models/server.py#L6)>  | Returns a list of all registered servers.                                                      |
-| GET         |  `/servers/:ip/:port`         | [Server](features/servers/models/server.py#L6)        | Returns information about a server specified by the given `ip` and `port`.                     |
+| GET         |  `/servers`                   | List<[Server](features/servers/models/server_model.py#L6)>  | Returns a list of all registered servers.                                                      |
+| GET         |  `/servers/:ip/:port`         | [Server](features/servers/models/server_model.py#L6)        | Returns information about a server specified by the given `ip` and `port`.                     |
 | GET         |  `/servers/:ip/:port/players` | List<string>                       | Returns a list of players of a server specified by the given `ip` and `port`.                  |
 | POST        |  `/servers`                   | Empty                               | Registers a new server. Requires [RegisterServerInput](features/servers/models/register_input.py#L13) as request's body.   |
 
@@ -19,7 +19,7 @@ Each one is read from the environment, then `.env`, then `.env.example`.
 - `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`: the database user, password and name that `docker compose` creates the database with (defaults `dev`, `123`, `spp`). `DATABASE_URL` in `.env.example` is built from them.
 - `PORT`: what to listen on when run directly (default 8000).
 - `SERVER_EXPIRY_TIME_IN_SECONDS`: how long a server is kept without re-registering (default 300 = 5 minutes).
-- `RATE_LIMIT_BASE_DELAY_SECONDS`: length of the first escalation tier for repeated registrations from the same ip (default 10). Set to 0 to disable registration throttling.
+- `RATE_LIMIT_BASE_DELAY_SECONDS`: length of the first escalation tier for repeated registrations from the same ip (default 10). A listed server that waits at least this long between registrations is never throttled. Set to 0 to disable registration throttling.
 - `RATE_LIMIT_RESET_SECONDS`: how long an ip must stay quiet before its registration throttling resets (default 300 = 5 minutes).
 
 ## Dependencies

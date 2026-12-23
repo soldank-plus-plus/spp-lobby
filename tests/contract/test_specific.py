@@ -1,3 +1,7 @@
+from urllib.parse import quote
+
+import pytest
+
 from tests.contract.helpers import assert_error_response, register_and_require_created, valid_register_payload
 
 
@@ -42,4 +46,13 @@ def test_port_max_65535(client):
 
 def test_port_out_of_range(client):
     resp = client.get("/servers/127.0.0.1/65536")
+    assert_error_response(resp, 400, "Invalid port")
+
+
+@pytest.mark.parametrize("path", ["/servers/127.0.0.1/{}", "/servers/127.0.0.1/{}/players"])
+@pytest.mark.parametrize(
+    "port", ["²", "٢٣", "+1", "1" * 5_000], ids=["superscript", "arabic", "sign", "long"]
+)
+def test_port_that_is_not_a_plain_number(client, path, port):
+    resp = client.get(path.format(quote(port)))
     assert_error_response(resp, 400, "Invalid port")
