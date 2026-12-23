@@ -1,5 +1,5 @@
 """
-Guards the feature-based structure documented in ARCHITECTURE.md. Uses plain
+Guards the feature-based structure documented in docs/ARCHITECTURE.md. Uses plain
 ast parsing instead of a dependency, these checks are simple enough not to need one
 """
 

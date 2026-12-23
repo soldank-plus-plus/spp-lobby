@@ -45,7 +45,7 @@ Contract tests are the source of truth for API behavior. If they conflict with a
 
 ## Architecture
 
-If you need to know project's architecture, analyze it from the file: ARCHITECTURE.md.
+If you need to know project's architecture, analyze it from the file: docs/ARCHITECTURE.md. Hosting, including the reverse proxy setup, is described in docs/DEPLOYMENT.md.
 
 ## Code style
 
