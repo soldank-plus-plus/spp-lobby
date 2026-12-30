@@ -253,3 +253,28 @@ def test_concurrent_registration_and_expiry_sweeps_are_consistent(monkeypatch):
     servers = store.list()
     assert all(s.ip != "8.8.8.8" for s in servers), "pre-expired servers must be gone"
     assert sum(1 for s in servers if s.ip == "9.9.9.9") == 10, "all fresh registrations must survive"
+
+
+def test_seconds_since_registration(monkeypatch):
+    now = 1_000_000.0
+    monkeypatch.setattr("features.servers.services.server_storage.time.time", lambda: now)
+    store = ServerStorage()
+    store.register("1.2.3.4", _input(port=23073))
+
+    now += 7
+
+    assert store.seconds_since_registration("1.2.3.4", 23073) == 7
+    assert store.seconds_since_registration("1.2.3.4", 23074) is None
+    assert store.seconds_since_registration("4.3.2.1", 23073) is None
+
+
+def test_seconds_since_registration_ignores_expired_servers(monkeypatch):
+    monkeypatch.setenv("SERVER_EXPIRY_TIME_IN_SECONDS", "10")
+    now = 1_000_000.0
+    monkeypatch.setattr("features.servers.services.server_storage.time.time", lambda: now)
+    store = ServerStorage()
+    store.register("1.2.3.4", _input(port=23073))
+
+    now += 11
+
+    assert store.seconds_since_registration("1.2.3.4", 23073) is None

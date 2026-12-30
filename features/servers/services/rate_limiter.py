@@ -59,7 +59,7 @@ class _Entry:
 
 class RateLimiter:
     """
-    Escalating per-ip backoff for POST /servers
+    Escalating per-ip backoff for POST /servers, except regular refreshes of listed servers
 
     The first FREE_REQUESTS registrations go through immediately; each one
     after that waits progressively longer since the last allowed one. An ip

@@ -5,7 +5,7 @@ from dataclasses import dataclass
 
 from features.servers.exceptions.server_exceptions import ServerLimitExceededError
 from features.servers.models.register_input import RegisterServerInput
-from features.servers.models.server import Server
+from features.servers.models.server_model import Server
 
 DEFAULT_SERVER_EXPIRY_SECONDS = 5 * 60
 MAX_SERVERS_PER_IP = 10
@@ -64,6 +64,12 @@ class ServerStorage:
             self._remove_expired_locked()
             entry = self._servers.get((ip, port))
             return entry.server if entry else None
+
+    def seconds_since_registration(self, ip: str, port: int) -> int | None:
+        with self._lock:
+            self._remove_expired_locked()
+            entry = self._servers.get((ip, port))
+            return int(time.time()) - entry.updated_at if entry else None
 
     def list(self) -> list[Server]:
         with self._lock:
