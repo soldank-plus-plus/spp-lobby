@@ -45,7 +45,12 @@ Create a virtual environment and install development dependencies:
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate         # Windows: .venv\Scripts\activate
-pip install -e ".[dev]"
+pip install -c constraints.txt -e ".[dev]"
+```
+
+`constraints.txt` pins the exact version of every package, CI and the Docker image use it too. After changing dependencies in `pyproject.toml`, regenerate it (needs `pip install uv`). Add `--upgrade` to also update the packages already pinned:
+```bash
+uv pip compile pyproject.toml --extra dev --universal --python-version 3.12 -o constraints.txt
 ```
 
 ### Database
